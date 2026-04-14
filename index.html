@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberScan — Scanner de Sécurité</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1117;
+    --card: #111827;
+    --border: #1f2937;
+    --green: #00ff88;
+    --green2: #10b981;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --blue: #3b82f6;
+    --text: #f9fafb;
+    --muted: #6b7280;
+    --muted2: #9ca3af;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'JetBrains Mono', monospace; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* HEADER */
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 40px; display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--green); letter-spacing: -0.02em; }
+  .logo span { color: var(--text); }
+  .header-right { display: flex; gap: 12px; align-items: center; }
+  .hbadge { padding: 4px 12px; border-radius: 4px; font-size: 0.6rem; letter-spacing: 0.08em; }
+  .hbadge-green { background: rgba(0,255,136,0.08); color: var(--green); border: 1px solid rgba(0,255,136,0.2); }
+  .hbadge-red { background: rgba(239,68,68,0.08); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+
+  /* HERO */
+  .hero { padding: 70px 40px 50px; max-width: 1100px; margin: 0 auto; }
+  .hero-tag { font-size: 0.62rem; color: var(--green); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .hero-tag::before { content: ''; width: 20px; height: 1px; background: var(--green); }
+  .hero-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 14px; }
+  .hero-title span { color: var(--green); }
+  .hero-desc { color: var(--muted2); font-size: 0.8rem; line-height: 1.8; max-width: 600px; margin-bottom: 32px; }
+  .hero-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+  .hstat { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 14px 20px; text-align: center; min-width: 100px; }
+  .hstat-val { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--green); }
+  .hstat-label { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .htag { background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.15); color: var(--green); padding: 4px 12px; border-radius: 4px; font-size: 0.62rem; letter-spacing: 0.06em; }
+
+  /* SCANNER UI */
+  .scanner-section { padding: 0 40px 60px; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 0.62rem; color: var(--green); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .section-label::before { content: ''; width: 20px; height: 1px; background: var(--green); }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 800; margin-bottom: 24px; }
+
+  /* SCAN BOX */
+  .scan-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+  .scan-header { background: var(--surface); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .scan-header-title { font-size: 0.65rem; color: var(--muted2); letter-spacing: 0.1em; text-transform: uppercase; }
+  .scan-dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #ef4444; }
+  .dot-yellow { background: #f59e0b; }
+  .dot-green { background: #10b981; }
+  .scan-body { padding: 20px; }
+
+  /* INPUT SCAN */
+  .scan-input-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .scan-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    color: var(--green); padding: 12px 16px; border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .scan-input:focus { border-color: var(--green); }
+  .scan-input::placeholder { color: var(--muted); }
+  .scan-btn {
+    background: var(--green); color: #000; border: none; padding: 12px 24px;
+    border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+    font-weight: 600; cursor: pointer; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .scan-btn:hover { background: #00e87a; }
+  .scan-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  /* PROGRESS */
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 12px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s ease; }
+  .progress-text { font-size: 0.62rem; color: var(--muted); margin-bottom: 16px; display: flex; justify-content: space-between; }
+
+  /* TERMINAL */
+  .terminal { background: #050810; border: 1px solid var(--border); border-radius: 6px; padding: 16px; height: 220px; overflow-y: auto; font-size: 0.68rem; line-height: 1.8; }
+  .terminal::-webkit-scrollbar { width: 3px; }
+  .terminal::-webkit-scrollbar-thumb { background: var(--border); }
+  .t-green { color: var(--green); }
+  .t-red { color: var(--red); }
+  .t-yellow { color: var(--yellow); }
+  .t-blue { color: var(--blue); }
+  .t-muted { color: var(--muted); }
+  .t-white { color: var(--text); }
+  .cursor { display: inline-block; width: 8px; height: 14px; background: var(--green); animation: blink 1s infinite; vertical-align: middle; }
+
+  /* RESULTS */
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .result-card { background: var(--surface); border-radius: 6px; padding: 14px; border-left: 3px solid; }
+  .result-card.critical { border-left-color: var(--red); }
+  .result-card.high { border-left-color: var(--yellow); }
+  .result-card.medium { border-left-color: var(--blue); }
+  .result-card.low { border-left-color: var(--green2); }
+  .result-val { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; }
+  .result-card.critical .result-val { color: var(--red); }
+  .result-card.high .result-val { color: var(--yellow); }
+  .result-card.medium .result-val { color: var(--blue); }
+  .result-card.low .result-val { color: var(--green2); }
+  .result-label { font-size: 0.58rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+  /* VULN TABLE */
+  .vuln-table { width: 100%; border-collapse: collapse; }
+  .vuln-table th { font-size: 0.58rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  .vuln-table td { font-size: 0.68rem; padding: 10px 14px; border-bottom: 1px solid rgba(31,41,55,0.5); color: var(--muted2); }
+  .vuln-table tr:last-child td { border-bottom: none; }
+  .vuln-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .vuln-name { color: var(--text); font-weight: 500; }
+  .sev-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.58rem; letter-spacing: 0.06em; font-weight: 600; }
+  .sev-critical { background: rgba(239,68,68,0.1); color: var(--red); }
+  .sev-high { background: rgba(245,158,11,0.1); color: var(--yellow); }
+  .sev-medium { background: rgba(59,130,246,0.1); color: var(--blue); }
+  .sev-low { background: rgba(16,185,129,0.1); color: var(--green2); }
+
+  /* PORTS */
+  .ports-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .port-card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px; transition: border-color 0.2s; }
+  .port-card:hover { border-color: var(--green); }
+  .port-num { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--green); }
+  .port-name { font-size: 0.65rem; color: var(--muted2); margin-top: 2px; }
+  .port-status { font-size: 0.58rem; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+  .port-open { color: var(--green2); }
+  .port-closed { color: var(--red); }
+  .port-filtered { color: var(--yellow); }
+
+  /* CODE */
+  .code-block { background: #050810; border: 1px solid var(--border); border-radius: 8px; padding: 20px; font-size: 0.68rem; line-height: 1.8; overflow-x: auto; }
+  .c-cmd { color: var(--green); }
+  .c-val { color: #56ccf2; }
+  .c-comment { color: var(--muted); }
+  .c-key { color: var(--yellow); }
+  .c-str { color: #f2994a; }
+
+  /* SECTION */
+  .section { padding: 0 40px 60px; max-width: 1100px; margin: 0 auto; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+  .card-title { font-size: 0.62rem; color: var(--muted2); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; }
+
+  footer { background: var(--surface); border-top: 1px solid var(--border); padding: 24px 40px; display: flex; justify-content: space-between; color: var(--muted); font-size: 0.62rem; }
+  .footer-right { color: var(--green); }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(24px); transition: all 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    header { padding: 14px 20px; }
+    .hero, .scanner-section, .section { padding-left: 20px; padding-right: 20px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 8px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Cyber<span>Scan</span></div>
+  <div class="header-right">
+    <span class="hbadge hbadge-green">🟢 Système actif</span>
+    <span class="hbadge hbadge-red">⚠️ 3 vulnérabilités</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag reveal">Projet 004 — Cybersécurité</div>
+  <h1 class="hero-title reveal">Scanner de <span>Cybersécurité</span><br>Automatisé</h1>
+  <p class="hero-desc reveal">Outil de détection automatique des vulnérabilités réseau : scan de ports, analyse des services, détection CVE et génération de rapport de sécurité complet.</p>
+  <div class="hero-stats reveal">
+    <div class="hstat"><div class="hstat-val">1024</div><div class="hstat-label">Ports scannés</div></div>
+    <div class="hstat"><div class="hstat-val">47</div><div class="hstat-label">CVE vérifiées</div></div>
+    <div class="hstat"><div class="hstat-val">3</div><div class="hstat-label">Vulnérabilités</div></div>
+    <div class="hstat"><div class="hstat-val">98%</div><div class="hstat-label">Score sécurité</div></div>
+  </div>
+  <div class="hero-tags reveal">
+    <span class="htag">Python</span>
+    <span class="htag">Nmap</span>
+    <span class="htag">Socket</span>
+    <span class="htag">CVE Database</span>
+    <span class="htag">Kali Linux</span>
+    <span class="htag">Metasploit</span>
+    <span class="htag">Wireshark</span>
+    <span class="htag">OWASP</span>
+  </div>
+</div>
+
+<!-- SCANNER DEMO -->
+<div class="scanner-section">
+  <div class="section-label reveal">01 — Démo Interactive</div>
+  <h2 class="section-title reveal">Scanner en action</h2>
+
+  <div class="scan-box reveal">
+    <div class="scan-header">
+      <div class="scan-dots">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+      </div>
+      <div class="scan-header-title">CyberScan v2.1 — Terminal</div>
+      <div style="font-size:0.6rem;color:var(--muted);">root@kali:~#</div>
+    </div>
+    <div class="scan-body">
+      <div class="scan-input-row">
+        <input class="scan-input" id="targetInput" type="text" placeholder="Entrez une IP ou domaine ex: 192.168.1.1" value="192.168.1.1" />
+        <button class="scan-btn" id="scanBtn" onclick="startScan()">▶ Scanner</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-text">
+        <span id="progressText">En attente...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="terminal" id="terminal">
+        <span class="t-green">CyberScan v2.1</span> — <span class="t-muted">by TOGBE Enock E.</span><br>
+        <span class="t-muted">Prêt à scanner. Entrez une cible et cliquez sur Scanner.</span><br>
+        <span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsSection" style="display:none;">
+    <div class="results-grid reveal">
+      <div class="result-card critical"><div class="result-val">1</div><div class="result-label">🔴 Critique</div></div>
+      <div class="result-card high"><div class="result-val">1</div><div class="result-label">🟡 Élevé</div></div>
+      <div class="result-card medium"><div class="result-val">1</div><div class="result-label">🔵 Moyen</div></div>
+      <div class="result-card low"><div class="result-val">12</div><div class="result-label">🟢 Faible</div></div>
+    </div>
+
+    <div class="card reveal" style="margin-bottom:16px;">
+      <div class="card-title">Vulnérabilités détectées</div>
+      <table class="vuln-table">
+        <thead>
+          <tr><th>Vulnérabilité</th><th>CVE</th><th>Sévérité</th><th>Port</th><th>Recommandation</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="vuln-name">OpenSSH 7.2 — Remote Code Execution</td>
+            <td style="color:var(--blue);">CVE-2016-6515</td>
+            <td><span class="sev-badge sev-critical">CRITIQUE</span></td>
+            <td>22/TCP</td>
+            <td>Mettre à jour SSH v8.9+</td>
+          </tr>
+          <tr>
+            <td class="vuln-name">Apache HTTP Server 2.4.49 — Path Traversal</td>
+            <td style="color:var(--blue);">CVE-2021-41773</td>
+            <td><span class="sev-badge sev-high">ÉLEVÉ</span></td>
+            <td>80/TCP</td>
+            <td>Mettre à jour Apache 2.4.51+</td>
+          </tr>
+          <tr>
+            <td class="vuln-name">SMBv1 activé — EternalBlue</td>
+            <td style="color:var(--blue);">CVE-2017-0144</td>
+            <td><span class="sev-badge sev-medium">MOYEN</span></td>
+            <td>445/TCP</td>
+            <td>Désactiver SMBv1</td>
+          </tr>
+          <tr>
+            <td class="vuln-name">Telnet non chiffré actif</td>
+            <td style="color:var(--muted);">—</td>
+            <td><span class="sev-badge sev-low">FAIBLE</span></td>
+            <td>23/TCP</td>
+            <td>Remplacer par SSH</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PORTS -->
+<div class="section">
+  <div class="section-label reveal">02 — Ports ouverts</div>
+  <h2 class="section-title reveal">Résultats du scan de ports</h2>
+  <div class="ports-grid reveal">
+    <div class="port-card"><div class="port-num">21</div><div class="port-name">FTP</div><div class="port-status port-open">● Ouvert</div></div>
+    <div class="port-card"><div class="port-num">22</div><div class="port-name">SSH</div><div class="port-status port-open" style="color:var(--red);">● Vulnérable</div></div>
+    <div class="port-card"><div class="port-num">23</div><div class="port-name">Telnet</div><div class="port-status port-open" style="color:var(--yellow);">● Risque</div></div>
+    <div class="port-card"><div class="port-num">25</div><div class="port-name">SMTP</div><div class="port-status port-open">● Ouvert</div></div>
+    <div class="port-card"><div class="port-num">53</div><div class="port-name">DNS</div><div class="port-status port-open">● Ouvert</div></div>
+    <div class="port-card"><div class="port-num">80</div><div class="port-name">HTTP</div><div class="port-status port-open" style="color:var(--yellow);">● Vulnérable</div></div>
+    <div class="port-card"><div class="port-num">443</div><div class="port-name">HTTPS</div><div class="port-status port-open">● Sécurisé</div></div>
+    <div class="port-card"><div class="port-num">445</div><div class="port-name">SMB</div><div class="port-status port-open" style="color:var(--blue);">● SMBv1</div></div>
+    <div class="port-card"><div class="port-num">3306</div><div class="port-name">MySQL</div><div class="port-status port-filtered">● Filtré</div></div>
+    <div class="port-card"><div class="port-num">3389</div><div class="port-name">RDP</div><div class="port-status port-filtered">● Filtré</div></div>
+    <div class="port-card"><div class="port-num">8080</div><div class="port-name">HTTP-Alt</div><div class="port-status port-open">● Ouvert</div></div>
+    <div class="port-card"><div class="port-num">8443</div><div class="port-name">HTTPS-Alt</div><div class="port-status" style="color:var(--muted);">● Fermé</div></div>
+  </div>
+</div>
+
+<!-- CODE -->
+<div class="section">
+  <div class="section-label reveal">03 — Code Python</div>
+  <h2 class="section-title reveal">Extrait du scanner</h2>
+  <div class="grid-2">
+    <div class="card reveal">
+      <div class="card-title">scanner.py — Scan de ports</div>
+      <div class="code-block">
+<span class="c-comment"># CyberScan — TOGBE Enock E.</span>
+<span class="c-key">import</span> <span class="c-val">socket</span>, <span class="c-val">nmap</span>, <span class="c-val">json</span>
+<span class="c-key">from</span> <span class="c-val">datetime</span> <span class="c-key">import</span> <span class="c-str">datetime</span>
+<br>
+<span class="c-key">def</span> <span class="c-cmd">scan_ports</span>(target, ports=<span class="c-str">"1-1024"</span>):
+    nm = nmap.PortScanner()
+    results = []
+<br>
+    <span class="c-comment"># Scan SYN furtif</span>
+    nm.scan(target, ports,
+            arguments=<span class="c-str">'-sS -sV -O'</span>)
+<br>
+    <span class="c-key">for</span> host <span class="c-key">in</span> nm.all_hosts():
+        <span class="c-key">for</span> proto <span class="c-key">in</span> nm[host].all_protocols():
+            <span class="c-key">for</span> port <span class="c-key">in</span> nm[host][proto]:
+                state = nm[host][proto][port][<span class="c-str">'state'</span>]
+                service = nm[host][proto][port][<span class="c-str">'name'</span>]
+                results.append({
+                    <span class="c-str">'port'</span>: port,
+                    <span class="c-str">'state'</span>: state,
+                    <span class="c-str">'service'</span>: service
+                })
+    <span class="c-key">return</span> results
+      </div>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">vuln_check.py — Détection CVE</div>
+      <div class="code-block">
+<span class="c-key">import</span> <span class="c-val">requests</span>
+<br>
+<span class="c-key">def</span> <span class="c-cmd">check_cve</span>(service, version):
+    <span class="c-comment"># Requête NVD API</span>
+    url = <span class="c-str">f"https://nvd.nist.gov/rest/json/cves"</span>
+    params = {
+        <span class="c-str">'keyword'</span>: <span class="c-str">f"{service} {version}"</span>,
+        <span class="c-str">'resultsPerPage'</span>: <span class="c-val">10</span>
+    }
+    r = requests.get(url, params=params)
+    data = r.json()
+<br>
+    vulns = []
+    <span class="c-key">for</span> cve <span class="c-key">in</span> data[<span class="c-str">'result'</span>][<span class="c-str">'CVE_Items'</span>]:
+        score = cve[<span class="c-str">'impact'</span>][<span class="c-str">'baseMetricV3'</span>]\
+                   [<span class="c-str">'cvssV3'</span>][<span class="c-str">'baseScore'</span>]
+        vulns.append({
+            <span class="c-str">'id'</span>: cve[<span class="c-str">'cve'</span>][<span class="c-str">'CVE_data_meta'</span>][<span class="c-str">'ID'</span>],
+            <span class="c-str">'score'</span>: score,
+            <span class="c-str">'severity'</span>: <span class="c-cmd">get_severity</span>(score)
+        })
+    <span class="c-key">return</span> vulns
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 — CyberScan — TOGBE Enock E.</div>
+  <div class="footer-right">enocktogbe7@gmail.com</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Scanner simulation
+  const logs = [
+    { t: 200, text: '<span class="t-green">[+]</span> <span class="t-white">Initialisation du scanner...</span>', pct: 5 },
+    { t: 600, text: '<span class="t-green">[+]</span> <span class="t-muted">Résolution DNS de la cible...</span>', pct: 10 },
+    { t: 1100, text: '<span class="t-green">[+]</span> <span class="t-white">Cible accessible — TTL: 64ms</span>', pct: 15 },
+    { t: 1600, text: '<span class="t-blue">[*]</span> <span class="t-muted">Démarrage scan SYN furtif (ports 1-1024)...</span>', pct: 20 },
+    { t: 2200, text: '<span class="t-green">[+]</span> Port <span class="t-green">21/tcp</span> ouvert — <span class="t-yellow">vsftpd 3.0.3</span>', pct: 30 },
+    { t: 2700, text: '<span class="t-red">[!]</span> Port <span class="t-red">22/tcp</span> ouvert — <span class="t-red">OpenSSH 7.2 (VULNÉRABLE)</span>', pct: 38 },
+    { t: 3200, text: '<span class="t-yellow">[!]</span> Port <span class="t-yellow">23/tcp</span> ouvert — <span class="t-yellow">Telnet non chiffré !</span>', pct: 45 },
+    { t: 3700, text: '<span class="t-green">[+]</span> Port <span class="t-green">80/tcp</span> ouvert — <span class="t-yellow">Apache 2.4.49 (CVE-2021-41773)</span>', pct: 55 },
+    { t: 4200, text: '<span class="t-green">[+]</span> Port <span class="t-green">443/tcp</span> ouvert — <span class="t-green">HTTPS sécurisé ✓</span>', pct: 62 },
+    { t: 4700, text: '<span class="t-yellow">[!]</span> Port <span class="t-yellow">445/tcp</span> ouvert — <span class="t-yellow">SMBv1 actif (EternalBlue)</span>', pct: 70 },
+    { t: 5300, text: '<span class="t-blue">[*]</span> <span class="t-muted">Vérification CVE en cours...</span>', pct: 80 },
+    { t: 6000, text: '<span class="t-red">[!]</span> <span class="t-red">3 vulnérabilités détectées !</span>', pct: 90 },
+    { t: 6500, text: '<span class="t-green">[+]</span> <span class="t-white">Génération du rapport de sécurité...</span>', pct: 95 },
+    { t: 7200, text: '<span class="t-green">[✓]</span> <span class="t-green">Scan terminé — Score sécurité : 62/100</span>', pct: 100, done: true },
+  ];
+
+  function startScan() {
+    const target = document.getElementById('targetInput').value.trim();
+    if (!target) return;
+
+    const btn = document.getElementById('scanBtn');
+    const terminal = document.getElementById('terminal');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const progressPct = document.getElementById('progressPct');
+    const resultsSection = document.getElementById('resultsSection');
+
+    btn.disabled = true;
+    resultsSection.style.display = 'none';
+    progressFill.style.width = '0%';
+
+    terminal.innerHTML = `<span class="t-green">CyberScan v2.1</span> — <span class="t-muted">by TOGBE Enock E.</span><br>`;
+    terminal.innerHTML += `<span class="t-blue">[*]</span> Cible : <span class="t-green">${target}</span><br>`;
+    terminal.innerHTML += `<span class="t-blue">[*]</span> <span class="t-muted">Démarrage le ${new Date().toLocaleString('fr-FR')}</span><br><br>`;
+
+    logs.forEach(({ t, text, pct, done }) => {
+      setTimeout(() => {
+        terminal.innerHTML += text + '<br>';
+        terminal.scrollTop = terminal.scrollHeight;
+        progressFill.style.width = pct + '%';
+        progressText.textContent = done ? '✓ Scan terminé !' : 'Scan en cours...';
+        progressPct.textContent = pct + '%';
+
+        if (done) {
+          btn.disabled = false;
+          resultsSection.style.display = 'block';
+          resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, t);
+    });
+  }
+</script>
+</body>
+</html>
